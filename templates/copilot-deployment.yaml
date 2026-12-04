@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-copilot
+  labels:
+    app: copilot
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: copilot
+
+  template:
+    metadata:
+      labels:
+        app: copilot
+
+    spec:
+      containers:
+        - name: copilot
+          image: {{ .Values.tenjinkairo.image | default "yethitech/tenjin-kairo:4.19.0" }}
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8000
+              protocol: TCP
+
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+            limits:
+              memory: 4Gi
+
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-copilot-config
+
+          volumeMounts:
+            - name: copilot-data
+              mountPath: /app/data/wikis
+              subPath: wikis
+
+            - name: copilot-data
+              mountPath: /app/generated_artifacts
+              subPath: generated_artifacts
+
+            - name: copilot-data
+              mountPath: /app/uploads
+              subPath: uploads
+
+            - name: copilot-data
+              mountPath: /app/logs
+              subPath: logs
+
+      volumes:
+        - name: copilot-data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-copilot-wikis-pvc
+
+      imagePullSecrets:
+        - name: gitlab-auth
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-copilot-wikis-pvc
+spec:
+  accessModes:
+    - {{ .Values.tenjinkairo.storage.accessMode | default "ReadWriteMany" | quote }}
+  storageClassName: {{ .Values.tenjinkairo.storage.storageClassName | default "nfs-client" | quote }}
+  resources:
+    requests:
+      storage: {{ .Values.tenjinkairo.storage.size | default "10Gi" | quote }}

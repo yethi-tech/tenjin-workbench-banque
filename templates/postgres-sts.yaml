@@ -1,0 +1,44 @@
+{{- if .Values.postgres.enabled }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-postgres
+  labels:
+    name: {{ .Release.Name }}-postgres
+spec:
+  serviceName: "postgres"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: tenjin-db
+          image: {{ .Values.postgres.image | default "pgvector/pgvector:pg17-trixie" }}
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-postgres-config
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+        labels:
+          app: postgres
+        annotations:
+          "helm.sh/resource-policy": keep
+      spec:
+        accessModes:
+          - {{ .Values.postgres.persistence.accessModes | default "ReadWriteOnce" }}
+        storageClassName: {{ .Values.postgres.persistence.storageClassName | default "standard" }}
+        resources:
+          requests:
+            storage: {{ .Values.postgres.persistence.size | default "10Gi" }}
+{{- end }}

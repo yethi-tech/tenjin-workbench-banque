@@ -1,0 +1,98 @@
+database:
+  type: postgres # postgres | oracle
+
+tenjin:
+  persistence:
+    accessModes:
+      - ReadWriteMany # if its nfs or efs RWX , local-storage means RWO
+    size: "6Gi"
+    storageClassName: <nfs-storageclassname>
+  service:
+    type: NodePort # This is the application endpoint. We can access it using the master node IP along with the NodePort or through the LoadBalancer IP.
+    port: 8080
+
+elasticsearch:
+  config:
+    bootstrap_memory_lock: true
+    ES_JAVA_OPTS: "-Xms512m -Xmx2G"
+  persistence:
+    accessModes: ReadWriteMany
+    storageClassName: <nfs-storageclassname>
+    size: 5Gi
+
+postgres:
+  enabled: true
+  image: "pgvector/pgvector:pg17-trixie"
+  persistence:
+    size: 10Gi
+    accessModes: ReadWriteMany
+    storageClassName: <nfs-storageclassname>
+
+environment:
+  # PostgreSQL
+  POSTGRES_DB: tenjin
+  POSTGRES_USER: yethi
+  POSTGRES_PASSWORD: Yethi123
+
+  # Oracle
+  ORACLE_HOST: ""
+  ORACLE_PORT: "1521"
+  ORACLE_SERVICE: ""
+  ORACLE_USER: ""
+  ORACLE_PASSWORD: ""
+
+  # Elasticsearch
+  ELASTIC_PORT: "9200"
+  ELASTIC_USERNAME: "elastic"
+  ELASTIC_SECURETYPE: "http"
+
+tenjinkairo:
+  image: "yethitech/tenjin-kairo:4.19.0"
+
+  # Existing configuration
+  VECTOR_STORE_ID: ""
+  TEST_GEN_INSTANCE: ""
+  TEST_GEN_OPENAI_API_KEY: ""
+  OPENAI_API_KEY: ""
+  LANGSMITH_API_KEY: ""
+
+  # Wiki ingestion - Azure OpenAI
+  WIKI_INGEST_MODEL: "gpt-5.4 mini"
+
+  # Test generation - Azure OpenAI
+  TEST_GEN_AZURE_OPENAI_DEPLOYMENT: ""
+  TEST_GEN_AZURE_OPENAI_MODEL: ""
+  TEST_GEN_AZURE_OPENAI_TEMPERATURE: "0.0"
+
+  # Healing LLM
+  HEALING_LLM_PROVIDER: ""
+  HEALING_LLM_MODEL: ""
+
+  # Visual comparison LLM
+  VISUAL_COMPARE_LLM_PROVIDER: ""
+  VISUAL_COMPARE_LLM_MODEL: ""
+
+  # File search
+  FILE_SEARCH_PROVIDER: ""
+  LANGFUSE_SECRET_KEY: ""
+  LANGFUSE_PUBLIC_KEY: ""
+  LANGFUSE_BASE_URL: ""
+
+  # Storage configuration
+  storage:
+    size: 10Gi
+    accessMode: ReadWriteMany
+    storageClassName: <nfs-storageclassname>
+
+tenjincore:
+  image: "yethitech/tenjin-enterprise:4.19.2"
+  TENJIN_DEFAULT_USER_PASSWORD: ""
+  TENJIN_BASE_URL: ""
+  TENJIN_ALLOWED_URL: ""
+  TENJIN_AI_HOST: ""
+  OPENAI_API_KEY: ""
+  TENJIN_SCHEDULER_RETENTION_DAYS: ""
+  TENJIN_SCHEDULER_CRON: ""
+  MAIL_PWD: ""
+  COOKIE_SECURE: "false"
+  SSL_ENABLED: "false"
