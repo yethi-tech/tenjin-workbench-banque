@@ -1,0 +1,21 @@
+{{- if .Values.openshift.route.enabled }}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ .Release.Name }}-tenjin-core
+spec:
+  host: {{ .Values.openshift.route.host | quote }}
+  to:
+    kind: Service
+    name: {{ .Release.Name }}-tenjin-core
+  port:
+    targetPort: http
+  {{- if .Values.openshift.route.tls.enabled }}
+  tls:
+    termination: {{ .Values.openshift.route.tls.termination }}
+    externalCertificate:
+      name: {{ .Values.openshift.route.tls.secretName }}
+    insecureEdgeTerminationPolicy: Redirect
+  {{- end }}
+  wildcardPolicy: None
+{{- end }}

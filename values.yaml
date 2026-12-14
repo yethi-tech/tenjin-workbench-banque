@@ -10,6 +10,17 @@ tenjin:
   service:
     type: NodePort # This is the application endpoint. We can access it using the master node IP along with the NodePort or through the LoadBalancer IP.
     port: 8080
+    targetPort: 8080
+
+openshift:
+  route:
+    enabled: true
+    host: tenjin.example.com
+
+    tls:
+      enabled: true
+      termination: edge
+      secretName: tenjin-route-tls
 
 elasticsearch:
   config:
@@ -32,7 +43,7 @@ environment:
   # PostgreSQL
   POSTGRES_DB: tenjin
   POSTGRES_USER: yethi
-  POSTGRES_PASSWORD: Yethi123
+  POSTGRES_PASSWORD: ""
 
   # Oracle
   ORACLE_HOST: ""

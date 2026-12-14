@@ -37,6 +37,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ .Release.Name }}-copilot-config
+            - secretRef:
+                name: {{ .Release.Name }}-copilot-secret
 
           volumeMounts:
             - name: copilot-data
@@ -59,9 +61,6 @@ spec:
         - name: copilot-data
           persistentVolumeClaim:
             claimName: {{ .Release.Name }}-copilot-wikis-pvc
-
-      imagePullSecrets:
-        - name: gitlab-auth
 
 ---
 apiVersion: v1

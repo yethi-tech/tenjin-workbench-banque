@@ -1,14 +1,13 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Release.Name }}-tenjin-core
-  labels:
-    app: {{ .Release.Name }}-tenjin-core
+  name: {{ include "tenjin-workbench.fullname" . }}
 spec:
-  type: {{.Values.tenjin.service.type }}  
-  selector:
-    app: tenjin
+  type: ClusterIP
   ports:
-    - protocol: TCP
-      port: {{.Values.tenjin.service.port }}
-      targetPort: 8080
+    - port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "tenjin-workbench.selectorLabels" . | nindent 4 }}

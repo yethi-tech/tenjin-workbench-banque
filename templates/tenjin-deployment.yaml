@@ -25,6 +25,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ .Release.Name }}-configmaptenjin
+            - secretRef:
+                name: {{ .Release.Name }}-tenjin-secret
 
           volumeMounts:
             - name: tenjin-data-volume
@@ -34,9 +36,6 @@ spec:
         - name: tenjin-data-volume
           persistentVolumeClaim:
             claimName: tenjin-data-volume
-
-      imagePullSecrets:
-        - name: gitlab-auth
 
       initContainers:
         - name: wait-for-dependencies

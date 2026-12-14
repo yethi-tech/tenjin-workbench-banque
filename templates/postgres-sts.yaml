@@ -1,3 +1,4 @@
+
 {{- if .Values.postgres.enabled }}
 apiVersion: apps/v1
 kind: StatefulSet
@@ -22,8 +23,8 @@ spec:
           ports:
             - containerPort: 5432
           envFrom:
-            - configMapRef:
-                name: {{ .Release.Name }}-postgres-config
+            - secretRef:
+                name: {{ .Release.Name }}-postgres-secret
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
