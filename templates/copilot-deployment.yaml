@@ -18,10 +18,15 @@ spec:
         app: copilot
 
     spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
       containers:
         - name: copilot
-          image: {{ .Values.tenjinkairo.image | default "yethitech/tenjin-kairo:4.19.0" }}
-          imagePullPolicy: Always
+          image: "{{ .Values.tenjinkairo.image.repository }}:{{ .Values.tenjinkairo.image.tag }}"
+          imagePullPolicy: {{ .Values.tenjinkairo.image.pullPolicy | default "Always" }}
 
           ports:
             - containerPort: 8000
@@ -29,10 +34,11 @@ spec:
 
           resources:
             requests:
-              cpu: 500m
-              memory: 2Gi
+              cpu: {{ .Values.tenjinkairo.resources.requests.cpu | quote }}
+              memory: {{ .Values.tenjinkairo.resources.requests.memory | quote }}
             limits:
-              memory: 4Gi
+              cpu: {{ .Values.tenjinkairo.resources.limits.cpu | quote }}
+              memory: {{ .Values.tenjinkairo.resources.limits.memory | quote }}
 
           envFrom:
             - configMapRef:

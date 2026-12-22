@@ -3,12 +3,12 @@ entries:
   tenjin-workbench-banque:
   - apiVersion: v2
     appVersion: 1.16.0
-    created: "2026-12-14T13:57:22.2469062+05:30"
+    created: "2026-12-22T20:13:43.2049504+05:30"
     description: A Helm chart for Kubernetes
-    digest: 002046ba43eaf84530a044050717d1e11a9f7ab9a4e1aad926792c3a40e96756
+    digest: d9192e32bc1df42d3451c27b96cb6e19ecab705512c4596abee79d040b1af6a8
     name: tenjin-workbench-banque
     type: application
     urls:
     - https://yethi-tech.github.io/tenjin-workbench-banque/tenjin-workbench-banque-4.19.2.tgz
     version: 4.19.2
-generated: "2026-12-14T13:57:22.243321+05:30"
+generated: "2026-12-22T20:13:43.202282+05:30"

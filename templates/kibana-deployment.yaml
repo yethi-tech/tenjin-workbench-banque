@@ -14,11 +14,27 @@ spec:
       labels:
         app: kibana
     spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
       containers:
       - name: kibana
-        image: "docker.elastic.co/kibana/kibana:8.19.21"
+        image: "{{ .Values.kibana.image.repository }}:{{ .Values.kibana.image.tag }}"
+        imagePullPolicy: {{ .Values.kibana.image.pullPolicy | default "IfNotPresent" }}
+
         ports:
         - containerPort: 5601
+
+        resources:
+          requests:
+            cpu: {{ .Values.kibana.resources.requests.cpu | quote }}
+            memory: {{ .Values.kibana.resources.requests.memory | quote }}
+          limits:
+            cpu: {{ .Values.kibana.resources.limits.cpu | quote }}
+            memory: {{ .Values.kibana.resources.limits.memory | quote }}
+
         env:
         - name: ELASTICSEARCH_HOSTS
           value: "http://{{ .Release.Name }}-elasticsearch:9200"

@@ -14,13 +14,26 @@ spec:
       labels:
         app: tenjin
     spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
       containers:
         - name: tenjin-core
-          image: {{ .Values.tenjincore.image | default "yethitech/tenjin-enterprise:4.19.2" }}
-          imagePullPolicy: Always
+          image: "{{ .Values.tenjincore.image.repository }}:{{ .Values.tenjincore.image.tag }}"
+          imagePullPolicy: {{ .Values.tenjincore.image.pullPolicy | default "Always" }}
 
           ports:
             - containerPort: 8080
+
+          resources:
+            requests:
+              cpu: {{ .Values.tenjincore.resources.requests.cpu | quote }}
+              memory: {{ .Values.tenjincore.resources.requests.memory | quote }}
+            limits:
+              cpu: {{ .Values.tenjincore.resources.limits.cpu | quote }}
+              memory: {{ .Values.tenjincore.resources.limits.memory | quote }}
 
           envFrom:
             - configMapRef:
@@ -39,7 +52,8 @@ spec:
 
       initContainers:
         - name: wait-for-dependencies
-          image: busybox
+          image: "{{ .Values.busybox.image.repository }}:{{ .Values.busybox.image.tag }}"
+          imagePullPolicy: {{ .Values.busybox.image.pullPolicy | default "IfNotPresent" }}
           command:
             - "/bin/sh"
             - "-c"
@@ -65,6 +79,6 @@ spec:
 
   resources:
     requests:
-      storage: {{ .Values.tenjin.persistence.size | default "5Gi" }}
+      storage: {{ .Values.tenjin.persistence.size | default "5Gi" | quote }}
 
   storageClassName: {{ .Values.tenjin.persistence.storageClassName | default "standard" | quote }}

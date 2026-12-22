@@ -1,5 +1,15 @@
 database:
   type: postgres # postgres | oracle
+global:
+  imagePullSecrets:
+    - name: quay-registry-secret
+
+testConnection:
+  image:
+    repository: docker.io/library/busybox
+    tag: "1.36"
+    pullPolicy: IfNotPresent
+
 
 tenjin:
   persistence:
@@ -23,6 +33,18 @@ openshift:
       secretName: tenjin-route-tls
 
 elasticsearch:
+  image:
+    repository: "docker.elastic.co/elasticsearch/elasticsearch" # Replace with your own image repository if needed example: Quay.io/<your-username>/elasticsearch
+    tag: "8.11.1"
+    pullPolicy: "IfNotPresent"
+  resources:
+    requests:     
+      memory: "2Gi"
+      cpu: "1"
+    limits:
+      memory: "4Gi" 
+      cpu: "1"  
+
   config:
     bootstrap_memory_lock: true
     ES_JAVA_OPTS: "-Xms512m -Xmx2G"
@@ -33,7 +55,17 @@ elasticsearch:
 
 postgres:
   enabled: true
-  image: "pgvector/pgvector:pg17-trixie"
+  image:
+    repository: "postgres" # Replace with your own image repository if needed example: Quay.io/<your-username>/postgres
+    tag: "15.3"
+    pullPolicy: "IfNotPresent"
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "1"
+      memory: "2Gi"
   persistence:
     size: 10Gi
     accessModes: ReadWriteMany
@@ -58,7 +90,17 @@ environment:
   ELASTIC_SECURETYPE: "http"
 
 tenjinkairo:
-  image: "yethitech/tenjin-kairo:4.19.0"
+  image:
+    repository: "quay.io/yethitech/tenjin-copilot" # Replace with your own image repository if needed example: Quay.io/<your-username>/tenjin-copilot
+    tag: "4.19.2"
+    pullPolicy: "Always"
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "1"
+      memory: "2Gi"
 
   # Existing configuration
   VECTOR_STORE_ID: ""
@@ -96,7 +138,17 @@ tenjinkairo:
     storageClassName: <nfs-storageclassname>
 
 tenjincore:
-  image: "yethitech/tenjin-enterprise:4.19.2"
+  image: 
+    repository: "quay.io/yethitech/tenjin-core" # Replace with your own image repository if needed example: Quay.io/<your-username>/tenjin-core
+    tag: "4.19.2"
+    pullPolicy: "Always"
+  resources:
+    requests:
+      cpu: "2"
+      memory: "4Gi"
+    limits:
+      cpu: "2"
+      memory: "4Gi"
   TENJIN_DEFAULT_USER_PASSWORD: ""
   TENJIN_BASE_URL: ""
   TENJIN_ALLOWED_URL: ""
@@ -107,3 +159,24 @@ tenjincore:
   MAIL_PWD: ""
   COOKIE_SECURE: "false"
   SSL_ENABLED: "false"
+
+kibana:
+
+  image:
+    repository: docker.elastic.co/kibana/kibana
+    tag: "8.19.21"
+    pullPolicy: IfNotPresent
+
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "1"
+      memory: "2Gi"
+
+busybox:
+  image:
+    repository: quay.customer.com/tenjin/busybox
+    tag: "1.36"
+    pullPolicy: IfNotPresent

@@ -5,7 +5,7 @@ metadata:
   labels:
     name: {{ .Release.Name }}-elasticsearch
 spec:
-  serviceName: "elasticsearch"
+  serviceName: {{ .Release.Name }}-elasticsearch
   replicas: 1
   selector:
     matchLabels:
@@ -15,36 +15,49 @@ spec:
       labels:
         app: elasticsearch
     spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
       containers:
       - name: tenjin-es
-        image: docker.elastic.co/elasticsearch/elasticsearch:8.19.21
+        image: "{{ .Values.elasticsearch.image.repository }}:{{ .Values.elasticsearch.image.tag }}"
+        imagePullPolicy: {{ .Values.elasticsearch.image.pullPolicy | default "IfNotPresent" }}
+
         ports:
-        - containerPort: 9200  # HTTP API
-        - containerPort: 9300  # Transport
+        - containerPort: 9200
+        - containerPort: 9300
+
         resources:
           requests:
-            memory: "2Gi"
-            cpu: "1"
+            memory: {{ .Values.elasticsearch.resources.requests.memory | quote }}
+            cpu: {{ .Values.elasticsearch.resources.requests.cpu | quote }}
           limits:
-            memory: "4Gi"
-            cpu: "2"
+            memory: {{ .Values.elasticsearch.resources.limits.memory | quote }}
+            cpu: {{ .Values.elasticsearch.resources.limits.cpu | quote }}
+
         env:
         - name: discovery.type
           value: "single-node"
         - name: ES_JAVA_OPTS
-          value: {{ .Values.elasticsearch.config.ES_JAVA_OPTS }}
+          value: {{ .Values.elasticsearch.config.ES_JAVA_OPTS | quote }}
+
         envFrom:
         - configMapRef:
             name: {{ .Release.Name }}-elasticsearch-config
+
         volumeMounts:
         - name: elasticsearch-data
           mountPath: /usr/share/elasticsearch/data
+
         readinessProbe:
           httpGet:
             path: /_cluster/health
             port: 9200
           initialDelaySeconds: 30
           periodSeconds: 10
+
   volumeClaimTemplates:
   - metadata:
       name: elasticsearch-data
@@ -54,8 +67,8 @@ spec:
         "helm.sh/resource-policy": keep
     spec:
       accessModes:
-        - {{ .Values.elasticsearch.persistence.accessModes | default "ReadWriteOnce" }}
-      storageClassName: {{ .Values.elasticsearch.persistence.storageClassName | default "standard" }}
+        - {{ .Values.elasticsearch.persistence.accessModes | default "ReadWriteOnce" | quote }}
+      storageClassName: {{ .Values.elasticsearch.persistence.storageClassName | default "standard" | quote }}
       resources:
         requests:
-          storage: {{ .Values.elasticsearch.persistence.size | default "5Gi" }}
+          storage: {{ .Values.elasticsearch.persistence.size | default "5Gi" | quote }}
